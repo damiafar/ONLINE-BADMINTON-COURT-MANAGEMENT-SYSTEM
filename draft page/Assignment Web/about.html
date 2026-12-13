@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="About Dewan Badminton Aura Alam and contact inquiry form in Kuala Terengganu.">
+    <meta name="keywords" content="About Aura Alam, Contact Us, Badminton Hall Kuala Terengganu">
+    <meta name="author" content="Group 14 - CSF3133">
+    <title>About &amp; Contact | Dewan Badminton Aura Alam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light site-navbar shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <span class="me-2 fs-4">🏸</span> DEWAN BADMINTON AURA ALAM
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-semibold" href="about.html">About &amp; Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="availability.html">Courts</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Booking &amp; Gear</a></li>
+                    <li class="nav-item"><a class="nav-link" href="my-bookings.html">My Bookings</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary btn-sm px-3" href="login.html">Login / Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <section class="page-header text-center shadow-sm mb-5">
+            <h1 class="fw-bold mb-2">About &amp; Contact Dewan Badminton Aura Alam</h1>
+            <p class="mb-0 text-light about-intro-text">Established in November 2024 in Kampung Alur Parit, Kuala Terengganu. Managed by Encik Muhamad Hafiz bin Mamat.</p>
+        </section>
+
+        <section class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card gallery-card shadow-sm overflow-hidden">
+                    <img src="gambar.PNG" alt="Dewan Badminton Aura Alam Court Interior" class="facility-img">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-1">4 Standard Indoor Courts</h5>
+                        <p class="text-muted small mb-0">High-ceiling indoor hall with anti-glare LED lighting and non-slip court flooring.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card gallery-card shadow-sm overflow-hidden">
+                    <img src="gambar.PNG" alt="Tournament and Equipment Facilities" class="facility-img">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-1">Equipment Rental &amp; Event Hosting</h5>
+                        <p class="text-muted small mb-0">On-site racket rentals, shuttlecock sales, prayer room (surau), washrooms, and spacious parking.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="row g-4 mb-5">
+            <div class="col-lg-5">
+                <div class="card feature-card shadow-sm h-100 p-4">
+                    <h5 class="fw-bold text-primary mb-3">Facility &amp; Contact Details</h5>
+                    <p class="small mb-2"><strong>Address:</strong> Kampung Alur Parit, 21070 Kuala Terengganu, Terengganu.</p>
+                    <p class="small mb-2"><strong>Manager:</strong> Encik Muhamad Hafiz bin Mamat</p>
+                    <p class="small mb-2"><strong>Phone / WhatsApp:</strong> 013-9824410</p>
+                    <p class="small mb-3"><strong>Email:</strong> <a href="mailto:auraalam.badminton@gmail.com">auraalam.badminton@gmail.com</a></p>
+                    <a href="https://maps.google.com/?q=Kampung+Alur+Parit+Kuala+Terengganu" target="_blank" rel="noopener" class="btn btn-primary-navy btn-sm">
+                        <i class="fa-solid fa-map-location-dot me-2"></i>Open Location in Google Maps
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card feature-card shadow-sm h-100 p-4">
+                    <h5 class="fw-bold text-primary mb-3">Send Inquiry Message</h5>
+                    <form onsubmit="alert('Thank you! Your inquiry message has been sent to Encik Muhamad Hafiz.'); this.reset(); return false;">
+                        <div class="mb-3"><label class="form-label fw-semibold small">Your Name</label><input type="text" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label fw-semibold small">Your Email</label><input type="email" class="form-control" required></div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Subject</label>
+                            <select class="form-select" required>
+                                <option value="Court Booking">Court Booking Inquiry</option>
+                                <option value="Event / Tournament">Event / Tournament Rental</option>
+                                <option value="Equipment">Equipment Rental</option>
+                            </select>
+                        </div>
+                        <div class="mb-3"><label class="form-label fw-semibold small">Inquiry Message</label><textarea class="form-control" rows="3" required></textarea></div>
+                        <button type="submit" class="btn btn-accent px-4 py-2 rounded-pill">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer py-4 text-center small">&copy; 2026 Dewan Badminton Aura Alam | <a href="mailto:auraalam.badminton@gmail.com">auraalam.badminton@gmail.com</a></footer>
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

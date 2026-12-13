@@ -1,0 +1,120 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f4f7fa;
+    color: #1e293b;
+}
+
+.site-navbar {
+    background-color: #ffffff;
+    border-bottom: 3px solid #0b2545;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: #0b2545 !important;
+    letter-spacing: 0.4px;
+}
+
+.hero-banner {
+    background: linear-gradient(rgba(11, 37, 69, 0.85), rgba(11, 37, 69, 0.85)), url('gambar.PNG') center/cover no-repeat;
+    color: #ffffff;
+    padding: 5rem 2rem;
+    border-radius: 16px;
+}
+
+.hero-subtitle {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #e2e8f0;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #0b2545, #134074);
+    color: #ffffff;
+    padding: 2.5rem 1.5rem;
+    border-radius: 14px;
+}
+
+.about-intro-text {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.feature-card, .gallery-card {
+    border: none;
+    border-radius: 14px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.feature-card:hover, .gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(11, 37, 69, 0.12) !important;
+}
+
+.facility-img {
+    height: 220px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.form-card-md {
+    width: 100%;
+    max-width: 720px;
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.form-header {
+    background: linear-gradient(135deg, #0b2545, #134074);
+    color: #ffffff;
+}
+
+.btn-primary-navy {
+    background-color: #0b2545;
+    border-color: #0b2545;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-primary-navy:hover {
+    background-color: #134074;
+    color: #ffffff;
+}
+
+.btn-accent {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #0b2545;
+    font-weight: 700;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-accent:hover {
+    background-color: #d97706;
+    color: #ffffff;
+    transform: scale(1.02);
+}
+
+.custom-table thead th {
+    background-color: #0b2545;
+    color: #ffffff;
+    font-weight: 600;
+    border-color: #134074;
+}
+
+.site-footer {
+    background-color: #0b2545;
+    color: #cbd5e1;
+    margin-top: auto;
+}
+
+.site-footer a {
+    color: #fbbf24;
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}

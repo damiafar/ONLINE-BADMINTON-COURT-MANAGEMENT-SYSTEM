@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reserve a badminton court and rent equipment at Dewan Badminton Aura Alam.">
+    <meta name="keywords" content="Court Booking, Equipment Rental, Badminton Reservation">
+    <meta name="author" content="Group 14 - CSF3133">
+    <title>Court Booking &amp; Equipment | Dewan Badminton Aura Alam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light site-navbar shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <span class="me-2 fs-4">🏸</span> DEWAN BADMINTON AURA ALAM
+            </a>
+            <div class="ms-auto d-flex gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="availability.html">Courts</a>
+                <a class="btn btn-outline-secondary btn-sm" href="my-bookings.html">My Bookings</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5 d-flex justify-content-center">
+        <div class="card form-card-md shadow-sm">
+            <div class="form-header p-4 text-center">
+                <h3 class="fw-bold mb-1">Court Reservation &amp; Equipment Rental</h3>
+                <p class="small text-light mb-0">Select your court, time slot, and optional equipment add-ons</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div id="slotError" class="alert alert-danger small d-none"></div>
+                <form onsubmit="proceedToPayment(event)">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small d-block mb-2">Booking Type</label>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="form-check border rounded p-3 bg-light">
+                                    <input class="form-check-input" type="radio" name="bookingType" id="normalBooking" value="Normal Booking" checked onchange="toggleType()">
+                                    <label class="form-check-label fw-semibold" for="normalBooking">Normal Booking</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-check border rounded p-3 bg-light">
+                                    <input class="form-check-input" type="radio" name="bookingType" id="eventBooking" value="Event / Tournament Booking" onchange="toggleType()">
+                                    <label class="form-check-label fw-semibold" for="eventBooking">Event / Tournament Booking</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Select Court</label>
+                        <select class="form-select" id="selectCourt" required>
+                            <option value="Court 1">Court 1 (RM 15.00 / hour)</option>
+                            <option value="Court 2">Court 2 (RM 15.00 / hour)</option>
+                            <option value="Court 3">Court 3 (RM 15.00 / hour)</option>
+                            <option value="Court 4">Court 4 (RM 15.00 / hour)</option>
+                            <option value="Full Hall">Full Hall — All 4 Courts (RM 60.00 / hour)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Booking Date</label>
+                            <input type="date" class="form-control" id="resDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Time Slot</label>
+                            <select class="form-select" id="timeSlot" required>
+                                <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                                <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                                <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                                <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+                                <option value="01:00 PM - 02:00 PM">01:00 PM - 02:00 PM</option>
+                                <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                                <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                                <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                                <option value="05:00 PM - 06:00 PM">05:00 PM - 06:00 PM</option>
+                                <option value="06:00 PM - 07:00 PM">06:00 PM - 07:00 PM</option>
+                                <option value="08:00 PM - 09:00 PM" selected>08:00 PM - 09:00 PM</option>
+                                <option value="09:00 PM - 10:00 PM">09:00 PM - 10:00 PM</option>
+                                <option value="10:00 PM - 11:00 PM">10:00 PM - 11:00 PM</option>
+                                <option value="11:00 PM - 12:00 AM">11:00 PM - 12:00 AM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small d-block mb-2">Optional Equipment Add-Ons</label>
+                        <div class="row g-2" id="equipInlineContainer"></div>
+                    </div>
+
+                    <div class="alert alert-warning small mb-4">
+                        <strong>Terms &amp; Policy:</strong> Cancellations require 1-day advance notice; otherwise 50% deposit is forfeited.
+                    </div>
+
+                    <button type="submit" class="btn btn-accent btn-lg w-100 py-3 rounded-pill shadow-sm">
+                        Proceed to Payment <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer py-4 text-center small">&copy; 2026 Dewan Badminton Aura Alam | <a href="mailto:auraalam.badminton@gmail.com">auraalam.badminton@gmail.com</a></footer>
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('resDate').value = new Date().toISOString().split('T')[0];
+        const equipList = getData(DB_KEYS.EQUIPMENT);
+        const eqBox = document.getElementById('equipInlineContainer');
+        equipList.forEach((item, idx) => {
+            eqBox.innerHTML += `
+                <div class="col-md-4">
+                    <div class="border rounded p-2 bg-light h-100">
+                        <div class="fw-semibold small">${item.name}</div>
+                        <div class="text-primary small fw-bold mb-1">RM ${Number(item.price).toFixed(2)} (Stock: ${item.stock})</div>
+                        <input type="number" class="form-control form-control-sm equip-qty" data-idx="${idx}" value="0" min="0" max="${item.stock}">
+                    </div>
+                </div>`;
+        });
+
+        function toggleType() {
+            const isEvent = document.getElementById('eventBooking').checked;
+            document.getElementById('selectCourt').value = isEvent ? 'Full Hall' : 'Court 1';
+        }
+
+        function proceedToPayment(e) {
+            e.preventDefault();
+            const bookingType = document.querySelector('input[name="bookingType"]:checked').value;
+            const court = document.getElementById('selectCourt').value;
+            const date = document.getElementById('resDate').value;
+            const timeSlot = document.getElementById('timeSlot').value;
+            const errBox = document.getElementById('slotError');
+
+            const courts = getData(DB_KEYS.COURTS);
+            const selectedCourtObj = courts.find(c => c.id === court);
+            if (selectedCourtObj && selectedCourtObj.status === 'Maintenance') {
+                errBox.textContent = court + ' is currently under maintenance. Please select another court.';
+                errBox.classList.remove('d-none');
+                return;
+            }
+            const existing = getData(DB_KEYS.BOOKINGS).filter(b => b.date === date && b.timeSlot === timeSlot && b.status !== 'Cancelled' && b.status !== 'Rejected');
+            if (existing.some(b => court === 'Full Hall' || b.court === 'Full Hall' || b.court === court)) {
+                errBox.textContent = 'Slot conflict: ' + court + ' on ' + date + ' (' + timeSlot + ') is already booked.';
+                errBox.classList.remove('d-none');
+                return;
+            }
+
+            let eqFee = 0; const parts = [];
+            document.querySelectorAll('.equip-qty').forEach(inp => {
+                const qty = parseInt(inp.value) || 0;
+                if (qty > 0) {
+                    const item = equipList[inp.dataset.idx];
+                    eqFee += qty * Number(item.price);
+                    parts.push(`${qty}x ${item.name}`);
+                }
+            });
+
+            const courtFee = court === 'Full Hall' ? 60 : (selectedCourtObj ? Number(selectedCourtObj.rate) : 15);
+            localStorage.setItem(DB_KEYS.DRAFT_BOOKING, JSON.stringify({
+                bookingType, court, date, timeSlot, hours: 1, courtFee,
+                equipmentSummary: parts.length ? parts.join(', ') : 'None',
+                equipmentFee: eqFee
+            }));
+            window.location.href = 'payment.html';
+        }
+    </script>
+</body>
+</html>

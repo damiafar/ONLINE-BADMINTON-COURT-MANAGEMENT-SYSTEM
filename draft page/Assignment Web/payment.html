@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete booking payment and upload transfer receipt for Dewan Badminton Aura Alam.">
+    <meta name="keywords" content="Payment, DuitNow QR, Online Banking, Badminton Booking">
+    <meta name="author" content="Group 14 - CSF3133">
+    <title>Payment | Dewan Badminton Aura Alam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light site-navbar shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <span class="me-2 fs-4">🏸</span> DEWAN BADMINTON AURA ALAM
+            </a>
+            <div class="ms-auto">
+                <a class="btn btn-outline-secondary btn-sm" href="booking.html">Back to Booking</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5 d-flex justify-content-center">
+        <div class="card form-card-md shadow-sm">
+            <div class="form-header p-4 text-center">
+                <h3 class="fw-bold mb-1">Booking Summary &amp; Payment</h3>
+                <p class="small text-light mb-0">Review your reservation total and upload payment proof</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="bg-light border rounded p-3 mb-4">
+                    <h6 class="fw-bold text-primary mb-3">Reservation Details</h6>
+                    <div class="d-flex justify-content-between small mb-2"><span>Booking Type:</span><strong id="sumType">-</strong></div>
+                    <div class="d-flex justify-content-between small mb-2"><span>Court Selected:</span><strong id="sumCourt">-</strong></div>
+                    <div class="d-flex justify-content-between small mb-2"><span>Date &amp; Slot:</span><strong id="sumSlot">-</strong></div>
+                    <div class="d-flex justify-content-between small mb-2"><span>Equipment Add-Ons:</span><strong id="sumEquip">-</strong></div>
+                    <hr>
+                    <div class="d-flex justify-content-between small mb-1"><span>Court Fee:</span><span id="sumCourtFee">RM 0.00</span></div>
+                    <div class="d-flex justify-content-between small mb-2"><span>Equipment Fee:</span><span id="sumEquipFee">RM 0.00</span></div>
+                    <div class="d-flex justify-content-between fs-5 fw-bold text-success"><span>Total Payable:</span><span id="sumTotal">RM 0.00</span></div>
+                </div>
+
+                <form onsubmit="submitPayment(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Customer Name</label>
+                        <input type="text" class="form-control" id="payerName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Payment Method</label>
+                        <select class="form-select" id="payMethod" required>
+                            <option value="DuitNow QR">DuitNow QR (Maybank - 563019284712)</option>
+                            <option value="Online Banking (FPX)">Online Banking / Instant Transfer</option>
+                            <option value="Pay at Counter">Deposit Transfer (Balance at Counter)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small">Upload Payment Receipt (JPG / PNG / PDF)</label>
+                        <input type="file" class="form-control" id="receiptFile" accept=".jpg,.jpeg,.png,.pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-accent btn-lg w-100 py-3 rounded-pill shadow-sm">
+                        Confirm &amp; Submit Booking <i class="fa-solid fa-circle-check ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer py-4 text-center small">&copy; 2026 Dewan Badminton Aura Alam | <a href="mailto:auraalam.badminton@gmail.com">auraalam.badminton@gmail.com</a></footer>
+    <script src="app.js"></script>
+    <script>
+        const draft = JSON.parse(localStorage.getItem(DB_KEYS.DRAFT_BOOKING) || 'null');
+        const currentUser = JSON.parse(localStorage.getItem(DB_KEYS.CURRENT_USER) || 'null');
+        if (currentUser) document.getElementById('payerName').value = currentUser.name;
+
+        if (!draft) {
+            alert('No active booking found. Please select a court first.');
+            window.location.href = 'booking.html';
+        } else {
+            const total = Number(draft.courtFee) + Number(draft.equipmentFee);
+            document.getElementById('sumType').textContent = draft.bookingType;
+            document.getElementById('sumCourt').textContent = draft.court;
+            document.getElementById('sumSlot').textContent = `${draft.date} (${draft.timeSlot})`;
+            document.getElementById('sumEquip').textContent = draft.equipmentSummary;
+            document.getElementById('sumCourtFee').textContent = 'RM ' + Number(draft.courtFee).toFixed(2);
+            document.getElementById('sumEquipFee').textContent = 'RM ' + Number(draft.equipmentFee).toFixed(2);
+            document.getElementById('sumTotal').textContent = 'RM ' + total.toFixed(2);
+        }
+
+        function submitPayment(e) {
+            e.preventDefault();
+            const bookings = getData(DB_KEYS.BOOKINGS);
+            const fileInput = document.getElementById('receiptFile');
+            const receiptName = fileInput.files.length ? fileInput.files[0].name : 'receipt.jpg';
+            const totalAmount = Number(draft.courtFee) + Number(draft.equipmentFee);
+
+            bookings.unshift({
+                id: 'AA' + Math.floor(1000 + Math.random() * 9000),
+                customerName: document.getElementById('payerName').value.trim(),
+                customerEmail: currentUser ? currentUser.email : 'guest@auraalam.com',
+                bookingType: draft.bookingType,
+                court: draft.court,
+                date: draft.date,
+                timeSlot: draft.timeSlot,
+                equipmentSummary: draft.equipmentSummary,
+                totalAmount: totalAmount,
+                paymentMethod: document.getElementById('payMethod').value,
+                receiptName: receiptName,
+                status: 'Pending'
+            });
+
+            saveData(DB_KEYS.BOOKINGS, bookings);
+            localStorage.removeItem(DB_KEYS.DRAFT_BOOKING);
+            alert('Booking submitted! Admin will verify your payment receipt shortly.');
+            window.location.href = 'my-bookings.html';
+        }
+    </script>
+</body>
+</html>
