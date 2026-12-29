@@ -12,14 +12,16 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-light site-navbar shadow-sm sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="index.html">
                 <span class="me-2 fs-4">🏸</span> DEWAN BADMINTON AURA ALAM
             </a>
             <div class="ms-auto">
-                <a class="btn btn-outline-secondary btn-sm" href="index.html">Back to Home</a>
+                <a class="btn btn-outline-secondary btn-sm" href="index.html">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Back to Home
+                </a>
             </div>
         </div>
     </nav>
@@ -40,8 +42,14 @@
                         </div>
                         <div id="loginError" class="alert alert-danger small d-none"></div>
                         <form onsubmit="handleLogin(event)">
-                            <div class="mb-3"><label class="form-label fw-semibold small">Email Address</label><input type="email" class="form-control" id="username" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Password</label><input type="password" class="form-control" id="loginPassword" required></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Email Address</label>
+                                <input type="email" class="form-control" id="username" placeholder="Enter your email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Password</label>
+                                <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+                            </div>
                             <div class="mb-4">
                                 <label class="form-label fw-semibold small">Role Selection</label>
                                 <select class="form-select" id="roleSelect" required>
@@ -63,12 +71,28 @@
                     </div>
                     <div class="card-body p-4">
                         <div id="regError" class="alert alert-danger small d-none"></div>
+                        <div id="regSuccess" class="alert alert-success small d-none"></div>
                         <form onsubmit="handleRegister(event)">
-                            <div class="mb-3"><label class="form-label fw-semibold small">Full Name</label><input type="text" class="form-control" id="fullName" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Email Address</label><input type="email" class="form-control" id="email" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Phone Number</label><input type="tel" class="form-control" id="phone" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Password</label><input type="password" class="form-control" id="password" required></div>
-                            <div class="mb-4"><label class="form-label fw-semibold small">Confirm Password</label><input type="password" class="form-control" id="confirmPassword" required></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Email Address</label>
+                                <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="e.g. 012-3456789" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Password</label>
+                                <input type="password" class="form-control" id="password" placeholder="Create a password" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required>
+                            </div>
                             <button type="submit" class="btn btn-primary-navy w-100 py-2 rounded-pill shadow-sm">Create Account</button>
                         </form>
                     </div>
@@ -78,17 +102,20 @@
     </main>
 
     <footer class="site-footer py-4 text-center small">&copy; 2026 Dewan Badminton Aura Alam | <a href="mailto:auraalam.badminton@gmail.com">auraalam.badminton@gmail.com</a></footer>
+
     <script src="app.js"></script>
     <script>
         function handleLogin(e) {
             e.preventDefault();
+            const err = document.getElementById('loginError');
+            err.classList.add('d-none');
+
             const email = document.getElementById('username').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value;
             const role = document.getElementById('roleSelect').value;
             const matched = getData(DB_KEYS.USERS).find(u => u.email === email && u.password === password && u.role === role);
 
             if (!matched) {
-                const err = document.getElementById('loginError');
                 err.textContent = 'Invalid email, password, or selected role!';
                 err.classList.remove('d-none');
                 return;
@@ -99,12 +126,16 @@
 
         function handleRegister(e) {
             e.preventDefault();
+            const errBox = document.getElementById('regError');
+            const successBox = document.getElementById('regSuccess');
+            errBox.classList.add('d-none');
+            successBox.classList.add('d-none');
+
             const name = document.getElementById('fullName').value.trim();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const phone = document.getElementById('phone').value.trim();
             const password = document.getElementById('password').value;
             const confirm = document.getElementById('confirmPassword').value;
-            const errBox = document.getElementById('regError');
 
             if (password !== confirm) {
                 errBox.textContent = 'Passwords do not match!';
@@ -119,9 +150,11 @@
             }
             users.push({ name, email, phone, password, role: 'customer' });
             saveData(DB_KEYS.USERS, users);
-            alert('Account created successfully! You can now login.');
+            successBox.textContent = 'Account created successfully! You can now log in using the form on the left.';
+            successBox.classList.remove('d-none');
             e.target.reset();
         }
     </script>
+    <script src="https://jsdelivr.net"></script>
 </body>
 </html>
