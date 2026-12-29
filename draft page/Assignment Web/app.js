@@ -67,3 +67,71 @@ function logoutUser() {
 }
 
 initDatabase();
+
+// Check user login and role
+function checkUserAccess() {
+
+    const currentUser = JSON.parse(
+        localStorage.getItem(DB_KEYS.CURRENT_USER) || 'null'
+    );
+
+    const currentPage = window.location.pathname
+        .split('/')
+        .pop() || 'index.html';
+
+    // Pages that require login
+    const loginPage = 'login.html';
+
+    // Admin pages
+    const adminPages = [
+        'admin-dashboard.html',
+        'manage-courts.html',
+        'manage-bookings.html'
+    ];
+
+    // Customer pages
+    const customerPages = [
+        'index.html',
+        'availability.html',
+        'booking.html',
+        'payment.html',
+        'my-bookings.html'
+    ];
+
+    // If user is not logged in
+    if (!currentUser) {
+        if (currentPage !== loginPage) {
+            window.location.replace(loginPage);
+        }
+        return;
+    }
+
+    // If already logged in, prevent returning to login
+    if (currentPage === loginPage) {
+        window.location.replace(
+            currentUser.role === 'admin'
+                ? 'admin-dashboard.html'
+                : 'availability.html'
+        );
+        return;
+    }
+
+    // Customer cannot access admin pages
+    if (currentUser.role === 'customer' &&
+        adminPages.includes(currentPage)) {
+
+        window.location.replace('availability.html');
+        return;
+    }
+
+    // Admin cannot access customer pages
+    if (currentUser.role === 'admin' &&
+        customerPages.includes(currentPage)) {
+
+        window.location.replace('admin-dashboard.html');
+        return;
+    }
+}
+
+// Run access checking
+checkUserAccess();
