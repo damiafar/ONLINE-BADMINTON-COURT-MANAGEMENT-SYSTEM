@@ -61,9 +61,33 @@ function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
+function getCurrentUser() {
+    const user = localStorage.getItem(DB_KEYS.CURRENT_USER);
+    return user ? JSON.parse(user) : null;
+}
+
 function logoutUser() {
     localStorage.removeItem(DB_KEYS.CURRENT_USER);
     window.location.href = 'login.html';
 }
 
+// Kemas kini butang Login/Register pada navbar secara automatik jika pengguna sedang log masuk
+function syncNavbarAuth() {
+    const currentUser = getCurrentUser();
+    const loginBtn = document.querySelector('.navbar-nav a[href="login.html"]');
+
+    if (currentUser && loginBtn) {
+        const parentLi = loginBtn.parentElement;
+        const adminBtn = currentUser.role === 'admin'
+            ? `<a class="btn btn-warning btn-sm me-2 fw-semibold" href="admin-dashboard.html">Admin</a>`
+            : '';
+        parentLi.innerHTML = `
+            <span class="me-2 small fw-semibold text-dark">Hi, ${currentUser.name}</span>
+            ${adminBtn}
+            <button type="button" onclick="logoutUser()" class="btn btn-outline-danger btn-sm px-3">Logout</button>
+        `;
+    }
+}
+
 initDatabase();
+document.addEventListener('DOMContentLoaded', syncNavbarAuth);
