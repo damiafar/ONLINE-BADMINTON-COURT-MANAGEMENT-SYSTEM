@@ -17,15 +17,18 @@
         <span>Dewan Badminton Aura Alam</span>
       </div>
 
+      <!-- Guest & Customer Nav -->
       <nav id="publicNav" class="nav-links">
         <a href="#" onclick="showPage('home')">Home</a>
         <a href="#" onclick="showPage('about')">About & Contact</a>
         <a href="#" onclick="showPage('availability')">Courts</a>
-        <a href="#" onclick="showPage('booking')">Booking</a>
-        <a href="#" onclick="showPage('my-bookings')">My Bookings</a>
+        <a href="#" onclick="showPage('booking')" class="cust-only hidden">Booking</a>
+        <a href="#" onclick="showPage('my-bookings')" class="cust-only hidden">My Bookings</a>
         <a href="#" onclick="showPage('login')" id="authLink" class="btn-nav">Login</a>
+        <a href="#" onclick="logout()" id="custLogoutBtn" class="btn-nav btn-danger hidden">Logout</a>
       </nav>
 
+      <!-- Admin Nav -->
       <nav id="adminNav" class="nav-links hidden">
         <a href="#" onclick="showPage('admin-dashboard')">Dashboard & Reports</a>
         <a href="#" onclick="showPage('admin-courts')">Courts & Equipment</a>
@@ -47,7 +50,7 @@
           <p class="hours"><i class="fa-regular fa-clock"></i> Operating Hours: 9:00 AM – 7:00 PM & 8:00 PM – 12:00 AM</p>
           <div class="hero-actions">
             <button class="btn btn-primary" onclick="showPage('availability')">Check Court Availability</button>
-            <button class="btn btn-outline" onclick="showPage('booking')">Book Now</button>
+            <button class="btn btn-outline" onclick="handleBookNow()">Book Now</button>
           </div>
         </div>
         <div class="hero-visual">
@@ -98,8 +101,17 @@
         <div class="panel">
           <h3>Our Facilities</h3>
           <div class="facility-grid">
-            <div class="facility-placeholder"><i class="fa-solid fa-image"></i> Indoor Court Hall (4 Courts)</div>
-            <div class="facility-placeholder"><i class="fa-solid fa-image"></i> Equipment Rental Counter</div>
+            <!-- Letak gambar sebenar court dalam folder yang sama: court1.jpg & court2.jpg -->
+            <figure class="facility-card">
+              <img src="court1.jpg" alt="Indoor Court Hall" class="facility-img"
+                   onerror="this.src='https://placehold.co/600x400/0f766e/ffffff?text=Letak+court1.jpg'" />
+              <figcaption>Indoor Court Hall (4 Courts)</figcaption>
+            </figure>
+            <figure class="facility-card">
+              <img src="court2.jpg" alt="Equipment Rental Counter" class="facility-img"
+                   onerror="this.src='https://placehold.co/600x400/115e59/ffffff?text=Letak+court2.jpg'" />
+              <figcaption>Facility & Equipment Counter</figcaption>
+            </figure>
           </div>
           <ul class="contact-list">
             <li><i class="fa-solid fa-location-dot"></i> Kg. Alur Parit, Kuala Terengganu, Terengganu</li>
@@ -143,25 +155,55 @@
       <h2 class="page-title">Login & Registration</h2>
       <div class="two-col">
         <div class="panel">
-          <h3>System Login (Customer & Admin)</h3>
-          <form onsubmit="handleLogin(event)">
-            <div class="form-group">
-              <label>Email Address</label>
-              <input type="email" id="loginEmail" required placeholder="email@example.com" />
-            </div>
-            <div class="form-group">
-              <label>Password</label>
-              <input type="password" id="loginPassword" required placeholder="••••••••" />
-            </div>
-            <div class="form-group">
-              <label>Role Selection</label>
-              <select id="loginRole">
-                <option value="customer">Customer</option>
-                <option value="admin">Admin</option>
-              </select>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Login</button>
-          </form>
+          <!-- Login Box -->
+          <div id="loginBox">
+            <h3>System Login (Customer & Admin)</h3>
+            <form onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="email@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="••••••••" />
+              </div>
+              <div class="form-group">
+                <label>Role Selection</label>
+                <select id="loginRole">
+                  <option value="customer">Customer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            <p class="auth-switch">
+              <a href="#" onclick="toggleResetForm(true); return false;">Forgot Password?</a>
+            </p>
+          </div>
+
+          <!-- Reset Password Box -->
+          <div id="resetBox" class="hidden">
+            <h3>Reset Password</h3>
+            <p class="note-text" style="margin-bottom:12px;">Enter your registered email to set a new password.</p>
+            <form onsubmit="handleResetPassword(event)">
+              <div class="form-group">
+                <label>Registered Email</label>
+                <input type="email" id="resetEmail" required placeholder="email@example.com" />
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="resetNewPass" required placeholder="Enter new password" />
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="resetConfirmPass" required placeholder="Confirm new password" />
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Reset Password</button>
+            </form>
+            <p class="auth-switch">
+              <a href="#" onclick="toggleResetForm(false); return false;">Back to Login</a>
+            </p>
+          </div>
         </div>
 
         <div class="panel">
@@ -222,11 +264,11 @@
       </div>
 
       <div class="center-action">
-        <button class="btn btn-primary" onclick="showPage('booking')">Proceed to Court Booking</button>
+        <button class="btn btn-primary" onclick="handleBookNow()">Proceed to Court Booking</button>
       </div>
     </section>
 
-    <!-- PAGE 5: COURT BOOKING & EQUIPMENT RENTAL -->
+    <!-- PAGE 5: COURT BOOKING & EQUIPMENT RENTAL (Customer Only) -->
     <section id="page-booking" class="page">
       <h2 class="page-title">Court Booking & Equipment Rental</h2>
       <form onsubmit="proceedToPayment(event)">
@@ -291,21 +333,40 @@
       </form>
     </section>
 
-    <!-- PAGE 6: PAYMENT -->
+    <!-- PAGE 6: PAYMENT (Customer Only) -->
     <section id="page-payment" class="page">
       <h2 class="page-title">Payment & Receipt Upload</h2>
       <div class="two-col">
         <div class="panel">
           <h3>Booking & Rental Summary</h3>
           <div id="paymentSummary" class="summary-box"></div>
-          <div class="qr-box">
-            <i class="fa-solid fa-qrcode fa-4x"></i>
+
+          <!-- DuitNow QR Panel -->
+          <div id="qrBox" class="qr-box">
+            <img src="duitnow-qr.png" alt="DuitNow QR Code" class="qr-img"
+                 onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
+            <div id="qrFallback" style="display:none;">
+              <i class="fa-solid fa-qrcode fa-4x"></i>
+            </div>
             <p><strong>DuitNow QR</strong><br />Dewan Badminton Aura Alam</p>
+          </div>
+
+          <!-- Bank Transfer Manual Panel -->
+          <div id="bankBox" class="qr-box hidden">
+            <i class="fa-solid fa-building-columns fa-2x" style="margin-bottom:8px;"></i>
+            <p><strong>Bank Transfer (Manual)</strong></p>
+            <p>Bank: Maybank<br />Acc No: <strong>5630-1234-5678</strong><br />Name: Dewan Badminton Aura Alam</p>
+          </div>
+
+          <!-- Cash Panel -->
+          <div id="cashBox" class="qr-box hidden">
+            <i class="fa-solid fa-money-bill-wave fa-2x" style="margin-bottom:8px;"></i>
+            <p><strong>Cash (Pay at Counter)</strong><br />No receipt upload required. Please pay at the counter upon arrival.</p>
           </div>
         </div>
 
         <div class="panel">
-          <h3>Payment Verification Upload</h3>
+          <h3>Payment Confirmation</h3>
           <form onsubmit="submitBooking(event)">
             <div class="form-group">
               <label>Customer Name</label>
@@ -313,13 +374,13 @@
             </div>
             <div class="form-group">
               <label>Payment Method</label>
-              <select id="payMethod">
+              <select id="payMethod" onchange="updatePaymentUI()">
                 <option value="DuitNow QR">DuitNow QR</option>
-                <option value="FPX">FPX (Manual Transfer)</option>
-                <option value="Deposit">Deposit (50%)</option>
+                <option value="Bank Transfer (Manual)">Bank Transfer (Manual)</option>
+                <option value="Cash">Cash (Pay at Counter)</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="receiptGroup">
               <label>Upload Receipt (JPG / PNG / PDF)</label>
               <input type="file" id="payReceipt" accept=".jpg,.jpeg,.png,.pdf" required />
             </div>
@@ -329,7 +390,7 @@
       </div>
     </section>
 
-    <!-- PAGE 7: MY BOOKINGS -->
+    <!-- PAGE 7: MY BOOKINGS (Customer Only) -->
     <section id="page-my-bookings" class="page">
       <h2 class="page-title">My Bookings</h2>
       <div class="table-wrap">
@@ -340,6 +401,7 @@
               <th>Court & Type</th>
               <th>Date & Time Slot</th>
               <th>Equipment</th>
+              <th>Payment</th>
               <th>Total</th>
               <th>Status</th>
               <th>Action</th>
@@ -351,7 +413,7 @@
       <p class="note-text">*Note: Cancellation within 24 hours incurs a 50% deposit deduction.</p>
     </section>
 
-    <!-- PAGE 8: ADMIN DASHBOARD & REPORTS -->
+    <!-- PAGE 8: ADMIN DASHBOARD & REPORTS (Admin Only) -->
     <section id="page-admin-dashboard" class="page">
       <div class="toolbar">
         <h2 class="page-title">Admin Dashboard & Reports</h2>
@@ -391,7 +453,7 @@
       </div>
     </section>
 
-    <!-- PAGE 9: MANAGE COURTS & EQUIPMENT -->
+    <!-- PAGE 9: MANAGE COURTS & EQUIPMENT (Admin Only) -->
     <section id="page-admin-courts" class="page">
       <h2 class="page-title">Manage Courts & Equipment</h2>
       <div class="two-col">
@@ -431,7 +493,7 @@
       </div>
     </section>
 
-    <!-- PAGE 10: MANAGE BOOKINGS -->
+    <!-- PAGE 10: MANAGE BOOKINGS (Admin Only) -->
     <section id="page-admin-bookings" class="page">
       <h2 class="page-title">Manage Bookings</h2>
       <div class="table-wrap">
@@ -441,6 +503,7 @@
               <th>Booking ID</th>
               <th>Customer</th>
               <th>Court & Time Slot</th>
+              <th>Payment</th>
               <th>Total</th>
               <th>Receipt Proof</th>
               <th>Status</th>
