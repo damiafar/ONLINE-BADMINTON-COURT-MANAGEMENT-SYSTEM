@@ -62,17 +62,20 @@
     <script src="app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const currentUser = requireLogin();
+
         function renderMyBookings() {
-            const bookings = getData(DB_KEYS.BOOKINGS);
+            if (!currentUser) return;
+            const bookings = getData(DB_KEYS.BOOKINGS).filter(b => b.customerEmail === currentUser.email);
             const tbody = document.getElementById('myBookingsBody');
             tbody.innerHTML = '';
 
             if (!bookings.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-muted">No reservations found. <a href="booking.html">Book a court now</a>.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-muted">No reservations found for your account. <a href="booking.html">Book a court now</a>.</td></tr>`;
                 return;
             }
 
-            bookings.forEach((b, idx) => {
+            bookings.forEach(b => {
                 let badgeClass = 'bg-warning text-dark';
                 if (b.status === 'Confirmed') badgeClass = 'bg-success';
                 if (b.status === 'Cancelled' || b.status === 'Rejected') badgeClass = 'bg-danger';
@@ -87,16 +90,17 @@
                         <td class="fw-bold">RM ${Number(b.totalAmount).toFixed(2)}</td>
                         <td><span class="badge ${badgeClass}">${b.status}</span></td>
                         <td>
-                            ${canCancel ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking(${idx})">Cancel</button>` : '<span class="text-muted small">-</span>'}
+                            ${canCancel ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking('${b.id}')">Cancel</button>` : '<span class="text-muted small">-</span>'}
                         </td>
                     </tr>`;
             });
         }
 
-        function cancelBooking(idx) {
+        function cancelBooking(bookingId) {
             if (!confirm('Cancel this booking? Note: Cancellations less than 1 day prior forfeit 50% deposit.')) return;
             const bookings = getData(DB_KEYS.BOOKINGS);
-            bookings[idx].status = 'Cancelled';
+            const target = bookings.find(b => b.id === bookingId);
+            if (target) target.status = 'Cancelled';
             saveData(DB_KEYS.BOOKINGS, bookings);
             renderMyBookings();
         }
