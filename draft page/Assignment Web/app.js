@@ -71,7 +71,21 @@ function logoutUser() {
     window.location.href = 'login.html';
 }
 
-// Kemas kini butang Login/Register pada navbar secara automatik jika pengguna sedang log masuk
+function requireLogin(requiredRole = null) {
+    const user = getCurrentUser();
+    if (!user) {
+        alert('Please login first to access this page.');
+        window.location.href = 'login.html';
+        return null;
+    }
+    if (requiredRole && user.role !== requiredRole) {
+        alert('Access denied. You do not have permission to view this page.');
+        window.location.href = user.role === 'admin' ? 'admin-dashboard.html' : 'availability.html';
+        return null;
+    }
+    return user;
+}
+
 function syncNavbarAuth() {
     const currentUser = getCurrentUser();
     const loginBtn = document.querySelector('.navbar-nav a[href="login.html"]');
