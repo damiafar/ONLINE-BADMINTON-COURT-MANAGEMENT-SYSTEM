@@ -467,3 +467,45 @@ th {
     grid-template-columns: 1fr;
   }
 }
+/* Facility Images */
+.facility-card {
+  margin: 0;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.facility-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+
+.facility-card figcaption {
+  padding: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Auth switch & QR image */
+.auth-switch {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.88rem;
+}
+
+.auth-switch a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.qr-img {
+  max-width: 160px;
+  margin: 0 auto 10px;
+  display: block;
+  border-radius: 6px;
+}
