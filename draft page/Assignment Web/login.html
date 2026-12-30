@@ -18,8 +18,17 @@
             <a class="navbar-brand d-flex align-items-center" href="index.html">
                 <span class="me-2 fs-4">🏸</span> DEWAN BADMINTON AURA ALAM
             </a>
-            <div class="ms-auto">
-                <a class="btn btn-outline-secondary btn-sm" href="index.html">Back to Home</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">About &amp; Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="availability.html">Courts</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Booking &amp; Gear</a></li>
+                    <li class="nav-item"><a class="nav-link" href="my-bookings.html">My Bookings</a></li>
+                </ul>
             </div>
         </div>
     </nav>
@@ -39,8 +48,14 @@
                         </div>
                         <div id="loginError" class="alert alert-danger small d-none"></div>
                         <form onsubmit="handleLogin(event)">
-                            <div class="mb-3"><label class="form-label fw-semibold small">Email Address</label><input type="email" class="form-control" id="username" required></div>
-                            <div class="mb-2"><label class="form-label fw-semibold small">Password</label><input type="password" class="form-control" id="loginPassword" required></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Email Address</label>
+                                <input type="email" class="form-control" id="username" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold small">Password</label>
+                                <input type="password" class="form-control" id="loginPassword" required>
+                            </div>
                             <div class="text-end mb-3">
                                 <a href="#" class="small text-decoration-none" onclick="handleResetPassword(event)">Forgot Password?</a>
                             </div>
@@ -65,11 +80,26 @@
                     <div class="card-body p-4">
                         <div id="regError" class="alert alert-danger small d-none"></div>
                         <form onsubmit="handleRegister(event)">
-                            <div class="mb-3"><label class="form-label fw-semibold small">Full Name</label><input type="text" class="form-control" id="fullName" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Email Address</label><input type="email" class="form-control" id="email" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Phone Number</label><input type="tel" class="form-control" id="phone" required></div>
-                            <div class="mb-3"><label class="form-label fw-semibold small">Password</label><input type="password" class="form-control" id="password" required></div>
-                            <div class="mb-4"><label class="form-label fw-semibold small">Confirm Password</label><input type="password" class="form-control" id="confirmPassword" required></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Email Address</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Password</label>
+                                <input type="password" class="form-control" id="password" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirmPassword" required>
+                            </div>
                             <button type="submit" class="btn btn-primary-navy w-100 py-2 rounded-pill shadow-sm">Create Account</button>
                         </form>
                     </div>
