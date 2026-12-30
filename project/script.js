@@ -30,39 +30,49 @@ let equipment = [
   { id: 3, name: "Overgrip Tape", price: 4.0, stock: 18 }
 ];
 
+let users = [
+  { name: "Ahmad Faiz", email: "faiz@gmail.com", password: "123", role: "customer" }
+];
+
 let bookings = [
   {
     id: "#AA1001",
+    userEmail: "faiz@gmail.com",
     customer: "Ahmad Faiz",
     court: "Court 1",
     type: "Normal Booking",
     date: getToday(),
     slot: "08:00 PM - 09:00 PM",
     equipment: "2x Racket",
+    paymentMethod: "DuitNow QR",
     total: 25.0,
     receipt: "receipt1.jpg",
     status: "Confirmed"
   },
   {
     id: "#AA1002",
+    userEmail: "danial@gmail.com",
     customer: "Danial Hakim",
     court: "Court 2",
     type: "Normal Booking",
     date: getToday(),
     slot: "09:00 PM - 10:00 PM",
     equipment: "None",
+    paymentMethod: "Cash",
     total: 15.0,
-    receipt: "receipt2.jpg",
+    receipt: "N/A (Cash)",
     status: "Pending"
   },
   {
     id: "#AA1003",
+    userEmail: "siti@gmail.com",
     customer: "Siti Aisyah",
     court: "Court 1",
     type: "Normal Booking",
     date: getToday(),
     slot: "10:00 AM - 11:00 AM",
     equipment: "2x Racket",
+    paymentMethod: "Bank Transfer (Manual)",
     total: 25.0,
     receipt: "receipt3.png",
     status: "Pending"
@@ -76,14 +86,30 @@ function getToday() {
   return new Date().toISOString().split("T")[0];
 }
 
-// Page Navigation
+// Role-based Page Access & Navigation
+const customerPages = ["booking", "payment", "my-bookings"];
+const adminPages = ["admin-dashboard", "admin-courts", "admin-bookings"];
+
 function showPage(pageId) {
+  // Block Guest from customer pages
+  if (customerPages.includes(pageId) && (!currentUser || currentUser.role !== "customer")) {
+    alert("Please log in as a Customer to access this page.");
+    pageId = "login";
+  }
+
+  // Block non-Admin from admin pages
+  if (adminPages.includes(pageId) && (!currentUser || currentUser.role !== "admin")) {
+    alert("Admin access only. Please log in as Admin.");
+    pageId = "login";
+  }
+
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
   const target = document.getElementById(`page-${pageId}`);
   if (target) target.classList.add("active");
 
   if (pageId === "availability") renderAvailabilityTable();
   if (pageId === "my-bookings") renderMyBookings();
+  if (pageId === "payment") updatePaymentUI();
   if (pageId === "admin-dashboard") renderAdminDashboard();
   if (pageId === "admin-courts") renderAdminCourtsAndEquipment();
   if (pageId === "admin-bookings") renderAdminBookings();
@@ -91,7 +117,43 @@ function showPage(pageId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Populate Dropdowns on Load
+function handleBookNow() {
+  if (!currentUser) {
+    alert("Please log in first to make a booking.");
+    showPage("login");
+  } else if (currentUser.role === "admin") {
+    showPage("admin-dashboard");
+  } else {
+    showPage("booking");
+  }
+}
+
+function updateNavbar() {
+  const publicNav = document.getElementById("publicNav");
+  const adminNav = document.getElementById("adminNav");
+  const authLink = document.getElementById("authLink");
+  const custLogoutBtn = document.getElementById("custLogoutBtn");
+  const custOnlyLinks = document.querySelectorAll(".cust-only");
+
+  if (!currentUser) {
+    publicNav.classList.remove("hidden");
+    adminNav.classList.add("hidden");
+    authLink.classList.remove("hidden");
+    custLogoutBtn.classList.add("hidden");
+    custOnlyLinks.forEach((el) => el.classList.add("hidden"));
+  } else if (currentUser.role === "customer") {
+    publicNav.classList.remove("hidden");
+    adminNav.classList.add("hidden");
+    authLink.classList.add("hidden");
+    custLogoutBtn.classList.remove("hidden");
+    custOnlyLinks.forEach((el) => el.classList.remove("hidden"));
+  } else if (currentUser.role === "admin") {
+    publicNav.classList.add("hidden");
+    adminNav.classList.remove("hidden");
+  }
+}
+
+// Init
 function init() {
   const today = getToday();
   document.getElementById("availDate").value = today;
@@ -107,39 +169,74 @@ function init() {
       slotSelect.appendChild(opt);
     });
 
+  updateNavbar();
   renderAvailabilityTable();
   calculateTotal();
 }
 
-// Auth
+// Auth: Login, Register & Reset Password
 function handleLogin(e) {
   e.preventDefault();
-  const email = document.getElementById("loginEmail").value;
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const role = document.getElementById("loginRole").value;
-  currentUser = { email, role };
+
+  const matchedUser = users.find((u) => u.email === email);
+  currentUser = {
+    name: matchedUser ? matchedUser.name : email.split("@")[0],
+    email,
+    role
+  };
+
+  updateNavbar();
 
   if (role === "admin") {
-    document.getElementById("publicNav").classList.add("hidden");
-    document.getElementById("adminNav").classList.remove("hidden");
     showPage("admin-dashboard");
   } else {
-    document.getElementById("authLink").textContent = "Logged In";
     showPage("booking");
   }
 }
 
 function handleRegister(e) {
   e.preventDefault();
-  const name = document.getElementById("regName").value;
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const password = document.getElementById("regPassword").value;
+
+  users.push({ name, email, password, role: "customer" });
   alert(`Account created for ${name}! You can now log in.`);
   e.target.reset();
 }
 
+function toggleResetForm(showReset) {
+  document.getElementById("loginBox").classList.toggle("hidden", showReset);
+  document.getElementById("resetBox").classList.toggle("hidden", !showReset);
+}
+
+function handleResetPassword(e) {
+  e.preventDefault();
+  const email = document.getElementById("resetEmail").value.trim().toLowerCase();
+  const newPass = document.getElementById("resetNewPass").value;
+  const confirmPass = document.getElementById("resetConfirmPass").value;
+
+  if (newPass !== confirmPass) {
+    alert("Passwords do not match. Please try again.");
+    return;
+  }
+
+  const user = users.find((u) => u.email === email);
+  if (user) {
+    user.password = newPass;
+  }
+
+  alert(`Password for ${email} has been reset! You can now log in with your new password.`);
+  e.target.reset();
+  toggleResetForm(false);
+}
+
 function logout() {
   currentUser = null;
-  document.getElementById("adminNav").classList.add("hidden");
-  document.getElementById("publicNav").classList.remove("hidden");
-  document.getElementById("authLink").textContent = "Login";
+  draftBooking = null;
+  updateNavbar();
   showPage("home");
 }
 
@@ -235,6 +332,7 @@ function proceedToPayment(e) {
     total
   };
 
+  document.getElementById("payName").value = currentUser ? currentUser.name : "";
   document.getElementById("paymentSummary").innerHTML = `
     <p><strong>Type:</strong> ${draftBooking.type}</p>
     <p><strong>Court:</strong> ${draftBooking.court}</p>
@@ -247,18 +345,55 @@ function proceedToPayment(e) {
   showPage("payment");
 }
 
+// Dynamic Payment UI (QR vs Bank Transfer vs Cash)
+function updatePaymentUI() {
+  const method = document.getElementById("payMethod").value;
+  const qrBox = document.getElementById("qrBox");
+  const bankBox = document.getElementById("bankBox");
+  const cashBox = document.getElementById("cashBox");
+  const receiptGroup = document.getElementById("receiptGroup");
+  const receiptInput = document.getElementById("payReceipt");
+
+  qrBox.classList.add("hidden");
+  bankBox.classList.add("hidden");
+  cashBox.classList.add("hidden");
+
+  if (method === "DuitNow QR") {
+    qrBox.classList.remove("hidden");
+    receiptGroup.classList.remove("hidden");
+    receiptInput.required = true;
+  } else if (method === "Bank Transfer (Manual)") {
+    bankBox.classList.remove("hidden");
+    receiptGroup.classList.remove("hidden");
+    receiptInput.required = true;
+  } else {
+    cashBox.classList.remove("hidden");
+    receiptGroup.classList.add("hidden");
+    receiptInput.required = false;
+    receiptInput.value = "";
+  }
+}
+
 function submitBooking(e) {
   e.preventDefault();
   if (!draftBooking) return;
 
   const customer = document.getElementById("payName").value;
+  const paymentMethod = document.getElementById("payMethod").value;
   const fileInput = document.getElementById("payReceipt");
-  const receiptName = fileInput.files[0] ? fileInput.files[0].name : "receipt.jpg";
+  const receiptName =
+    paymentMethod === "Cash"
+      ? "N/A (Cash)"
+      : fileInput.files[0]
+      ? fileInput.files[0].name
+      : "receipt.jpg";
 
   const newBooking = {
     id: `#AA${1000 + bookings.length + 1}`,
+    userEmail: currentUser.email,
     customer,
     ...draftBooking,
+    paymentMethod,
     receipt: receiptName,
     status: "Pending"
   };
@@ -266,14 +401,21 @@ function submitBooking(e) {
   bookings.unshift(newBooking);
   draftBooking = null;
   e.target.reset();
-  alert(`Booking ${newBooking.id} submitted! Pending admin verification.`);
+  alert(`Booking ${newBooking.id} submitted via ${paymentMethod}! Status: Pending.`);
   showPage("my-bookings");
 }
 
-// My Bookings
+// My Bookings (Show ONLY current logged-in customer's bookings)
 function renderMyBookings() {
   const tbody = document.getElementById("myBookingsBody");
-  tbody.innerHTML = bookings
+  const myRecords = bookings.filter((b) => currentUser && b.userEmail === currentUser.email);
+
+  if (myRecords.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">No bookings found for your account yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = myRecords
     .map(
       (b) => `
       <tr>
@@ -281,6 +423,7 @@ function renderMyBookings() {
         <td>${b.court} (${b.type})</td>
         <td>${b.date}<br /><small>${b.slot}</small></td>
         <td>${b.equipment}</td>
+        <td>${b.paymentMethod}</td>
         <td>RM ${b.total.toFixed(2)}</td>
         <td><span class="tag tag-${b.status.toLowerCase()}">${b.status}</span></td>
         <td>
@@ -383,8 +526,13 @@ function renderAdminBookings() {
         <td>${b.id}</td>
         <td>${b.customer}</td>
         <td>${b.court}<br /><small>${b.slot}</small></td>
+        <td>${b.paymentMethod}</td>
         <td>RM ${b.total.toFixed(2)}</td>
-        <td><a href="#" onclick="alert('Previewing receipt: ${b.receipt}'); return false;">${b.receipt}</a></td>
+        <td>${
+          b.paymentMethod === "Cash"
+            ? `<span class="tag tag-break">N/A (Cash)</span>`
+            : `<a href="#" onclick="alert('Previewing receipt: ${b.receipt}'); return false;">${b.receipt}</a>`
+        }</td>
         <td><span class="tag tag-${b.status.toLowerCase()}">${b.status}</span></td>
         <td>
           ${
