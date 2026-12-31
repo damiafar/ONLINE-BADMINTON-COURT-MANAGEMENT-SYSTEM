@@ -49,6 +49,9 @@ const defaultBookings = [
     date: getToday(),
     slot: "08:00 PM - 09:00 PM",
     equipment: "2x Racket",
+    qtyRacket: 2,
+    qtyShuttle: 0,
+    qtyGrip: 0,
     paymentMethod: "DuitNow QR",
     total: 25.0,
     receipt: "receipt1.pdf",
@@ -63,6 +66,9 @@ const defaultBookings = [
     date: getToday(),
     slot: "09:00 PM - 10:00 PM",
     equipment: "None",
+    qtyRacket: 0,
+    qtyShuttle: 0,
+    qtyGrip: 0,
     paymentMethod: "Cash",
     total: 15.0,
     receipt: "N/A (Cash)",
@@ -77,6 +83,9 @@ const defaultBookings = [
     date: getToday(),
     slot: "10:00 AM - 11:00 AM",
     equipment: "2x Racket",
+    qtyRacket: 2,
+    qtyShuttle: 0,
+    qtyGrip: 0,
     paymentMethod: "Bank Transfer (Manual)",
     total: 25.0,
     receipt: "receipt3.pdf",
@@ -481,6 +490,20 @@ function proceedToPayment(e) {
   const s = parseInt(document.getElementById("qtyShuttle").value) || 0;
   const g = parseInt(document.getElementById("qtyGrip").value) || 0;
 
+  // Semak jika kuantiti melebihi stok sedia ada
+  if (r > equipment[0].stock) {
+    alert(`Sorry, only ${equipment[0].stock} Yonex Racket(s) left in stock.`);
+    return;
+  }
+  if (s > equipment[1].stock) {
+    alert(`Sorry, only ${equipment[1].stock} Shuttlecock Tube(s) left in stock.`);
+    return;
+  }
+  if (g > equipment[2].stock) {
+    alert(`Sorry, only ${equipment[2].stock} Overgrip Tape(s) left in stock.`);
+    return;
+  }
+
   const eqList = [];
   if (r > 0) eqList.push(`${r}x Racket`);
   if (s > 0) eqList.push(`${s}x Shuttlecock`);
@@ -494,6 +517,9 @@ function proceedToPayment(e) {
     date,
     slot,
     equipment: eqList.length ? eqList.join(", ") : "None",
+    qtyRacket: r,
+    qtyShuttle: s,
+    qtyGrip: g,
     total
   };
 
@@ -569,6 +595,13 @@ function submitBooking(e) {
 
   bookings.unshift(newBooking);
   saveBookings();
+
+  // Tolak stok equipment bila booking berjaya dihantar
+  if (draftBooking.qtyRacket) equipment[0].stock = Math.max(0, equipment[0].stock - draftBooking.qtyRacket);
+  if (draftBooking.qtyShuttle) equipment[1].stock = Math.max(0, equipment[1].stock - draftBooking.qtyShuttle);
+  if (draftBooking.qtyGrip) equipment[2].stock = Math.max(0, equipment[2].stock - draftBooking.qtyGrip);
+  saveEquipment();
+
   draftBooking = null;
   e.target.reset();
   alert(`Booking ${newBooking.id} submitted via ${paymentMethod}! Status: Pending.`);
@@ -631,6 +664,12 @@ function cancelBooking(id) {
   );
 
   if (confirmCancel) {
+    // Pulangkan stok equipment bila booking dibatalkan
+    if (b.qtyRacket) equipment[0].stock += b.qtyRacket;
+    if (b.qtyShuttle) equipment[1].stock += b.qtyShuttle;
+    if (b.qtyGrip) equipment[2].stock += b.qtyGrip;
+    saveEquipment();
+
     b.status = "Cancelled";
     b.total = deduction;
     b.refund = refund;
