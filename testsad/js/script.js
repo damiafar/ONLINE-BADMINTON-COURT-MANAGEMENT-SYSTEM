@@ -44,14 +44,14 @@ let state = {
       date: getToday(), slot: "08:00 PM - 09:00 PM", duration: 1,
       equipmentText: "2x Yonex Racket (Rent)", eqQty: { E1: 2 },
       courtFee: 15, eqFee: 10, total: 25,
-      method: "QR Code Transfer", receipt: "receipt1.pdf", receiptUrl: "", status: "Confirmed", rejectReason: ""
+      method: "QR Code Transfer", receipt: "receipt1.pdf", receiptUrl: "", status: "Confirmed", rejectReason: "", penaltyFee: 0
     },
     {
       id: "#AA1002", customer: "Danial Hakim", court: "Court 2", type: "Normal",
       date: getToday(), slot: "09:00 PM - 10:00 PM", duration: 1,
       equipmentText: "None", eqQty: {},
       courtFee: 15, eqFee: 0, total: 15,
-      method: "QR Code Transfer", receipt: "receipt2.pdf", receiptUrl: "", status: "Pending", rejectReason: ""
+      method: "QR Code Transfer", receipt: "receipt2.pdf", receiptUrl: "", status: "Pending", rejectReason: "", penaltyFee: 0
     }
   ]
 };
@@ -350,7 +350,8 @@ function submitBooking() {
     receipt: receiptName,
     receiptUrl: receiptUrl,
     status: method === "On-site Cash" ? "Pending Cash" : "Pending",
-    rejectReason: ""
+    rejectReason: "",
+    penaltyFee: 0
   });
   state.pendingBooking = null;
   saveState();
@@ -370,7 +371,7 @@ function renderMyBookings() {
       <td>${b.equipmentText}</td>
       <td>
         RM ${b.total.toFixed(2)}
-        ${b.status === "Cancelled" && b.refund !== undefined ? `<br/><small class="refund-note">Refund: RM ${b.refund.toFixed(2)}</small>` : ""}
+        ${b.status === "Cancelled" && b.penaltyFee > 0 ? `<br/><small class="refund-note">Penalty (50% Deposit): RM ${b.penaltyFee.toFixed(2)}</small>` : ""}
       </td>
       <td>
         <span class="tag tag-${b.status.toLowerCase().includes("pending") ? "pending" : b.status.toLowerCase()}">${b.status}</span>
@@ -386,19 +387,26 @@ function cancelBooking(id) {
   if (!b) return;
 
   const diffDays = (new Date(b.date) - new Date()) / (1000 * 60 * 60 * 24);
-  let deduction = 0;
-  let refund = b.total;
+  let penaltyFee = 0;
 
   if (diffDays < 1) {
-    deduction = b.total * 0.5;
-    refund = b.total - deduction;
-    const ok = confirm(
-      `Cancel booking ${id}?\n\n` +
-      `Less than 1-day advance notice: 50% penalty applies.\n` +
-      `50% Penalty Deduction: RM ${deduction.toFixed(2)}\n` +
-      `Refundable Amount: RM ${refund.toFixed(2)}`
+    const hasReplacement = confirm(
+      `Less than 1-day advance notice for booking ${id}.\n\n` +
+      `Do you have a replacement buyer?\n\n` +
+      `• OK = Yes (No penalty)\n` +
+      `• Cancel = No (50% deposit penalty applies)`
     );
-    if (!ok) return;
+
+    if (hasReplacement) {
+      if (!confirm(`Confirm cancellation of ${id} with replacement buyer (no penalty)?`)) return;
+      penaltyFee = 0;
+    } else {
+      penaltyFee = b.courtFee * 0.5;
+      if (!confirm(
+        `Confirm cancellation of ${id} without replacement buyer?\n\n` +
+        `50% Deposit Penalty Required: RM ${penaltyFee.toFixed(2)}`
+      )) return;
+    }
   } else {
     if (!confirm(`Cancel booking ${id} (1+ day advance notice — no penalty)?`)) return;
   }
@@ -410,8 +418,7 @@ function cancelBooking(id) {
   }
 
   b.status = "Cancelled";
-  b.total = deduction;
-  b.refund = refund;
+  b.penaltyFee = penaltyFee;
   saveState();
   renderEquipmentInputs();
   renderMyBookings();
