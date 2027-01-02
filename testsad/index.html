@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dewan Badminton Aura Alam | Online Court Management System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Header & Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="logo" onclick="showPage('home')">
+        <span class="logo-emoji">🏸</span>
+        <span>Dewan Badminton Aura Alam</span>
+      </div>
+      <nav id="nav-bar" class="nav-links"></nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="badge">Kuala Terengganu</span>
+          <h1>Welcome to Dewan Badminton Aura Alam</h1>
+          <p>Check real-time court availability, book hourly slots or full-hall events, and rent or buy equipment online.</p>
+          <p class="hours"><i class="fa-regular fa-clock"></i> Operating Hours: 9:00 AM – 7:00 PM &amp; 8:00 PM – 12:00 AM (Break: 7–8 PM)</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="showPage('availability')">Check Court Availability</button>
+            <button class="btn btn-outline" onclick="handleBookNow()">Book Now</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-box">
+            <span class="hero-emoji">🏸</span>
+            <h3>4 Standard Courts</h3>
+            <p>RM 15/hr Normal • RM 13/hr × 4 Event</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <figure class="facility-card">
+          <img src="court.jpeg" alt="Indoor Court Hall" class="facility-img"
+               onerror="this.src='https://placehold.co/600x400/1d4ed8/ffffff?text=court.jpeg'" />
+          <figcaption>Indoor Court Hall (4 Standard Courts)</figcaption>
+        </figure>
+        <figure class="facility-card">
+          <img src="facility.jpeg" alt="Equipment Rental Counter" class="facility-img"
+               onerror="this.src='https://placehold.co/600x400/1e40af/ffffff?text=facility.jpeg'" />
+          <figcaption>Facility &amp; Equipment Counter</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PAGE 2: LOGIN & REGISTRATION -->
+    <section id="page-login" class="page">
+      <h2 class="page-title">Login &amp; Registration</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3>System Login (Customer &amp; Admin)</h3>
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="login-email" required placeholder="customer@email.com or admin@auraalam.com" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="login-password" required placeholder="Enter password" />
+            </div>
+            <div class="form-group">
+              <label>Role Selection</label>
+              <select id="login-role">
+                <option value="Customer">Customer</option>
+                <option value="Admin">Admin / Manager</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+          </form>
+          <p class="note-text">
+            <strong>Demo Customer:</strong> <code>danial@email.com</code> / <code>12345678</code><br />
+            <strong>Demo Admin:</strong> <code>admin@auraalam.com</code> / <code>admin123</code>
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>New Customer Registration</h3>
+          <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="reg-name" required placeholder="Full Name" />
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="reg-email" required placeholder="user@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="reg-phone" required placeholder="0139824410" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="reg-password" required placeholder="Minimum 8 characters" />
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" id="reg-confirm" required placeholder="Confirm Password" />
+            </div>
+            <button type="submit" class="btn btn-outline w-100">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: COURT AVAILABILITY -->
+    <section id="page-availability" class="page">
+      <h2 class="page-title">Real-Time Court Availability</h2>
+      <div class="toolbar">
+        <div class="form-group inline-group">
+          <label for="avail-date">Select Date:</label>
+          <input type="date" id="avail-date" onchange="renderAvailability()" />
+          <button class="btn btn-primary btn-sm" onclick="renderAvailability()">Search</button>
+        </div>
+        <div class="legend">
+          <span class="tag tag-available">Available</span>
+          <span class="tag tag-booked">Booked</span>
+          <span class="tag tag-maintenance">Maintenance</span>
+          <span class="tag tag-break">Break 7–8 PM</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time Slot</th>
+              <th>Court 1</th>
+              <th>Court 2</th>
+              <th>Court 3</th>
+              <th>Court 4</th>
+            </tr>
+          </thead>
+          <tbody id="availability-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="center-action">
+        <button class="btn btn-primary" onclick="handleBookNow()">Proceed to Court Booking</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: COURT BOOKING & EQUIPMENT -->
+    <section id="page-booking" class="page">
+      <h2 class="page-title">Court Booking &amp; Equipment Add-Ons</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Court Reservation Details</h3>
+          <div class="form-group">
+            <label>Booking Type</label>
+            <div class="radio-group">
+              <label><input type="radio" name="booking-type" value="Normal" checked onchange="toggleBookingType()" /> Regular Hourly Slot (RM 15/hr)</label>
+              <label><input type="radio" name="booking-type" value="Event" onchange="toggleBookingType()" /> Full-Hall Event (RM 13/hr × 4 courts)</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Select Court</label>
+            <select id="book-court" onchange="calculatePreview()">
+              <option value="Court 1">Court 1</option>
+              <option value="Court 2">Court 2</option>
+              <option value="Court 3">Court 3</option>
+              <option value="Court 4">Court 4</option>
+              <option value="Full Hall">Full Hall (Courts 1–4)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Booking Date</label>
+            <input type="date" id="book-date" onchange="calculatePreview()" />
+          </div>
+          <div class="form-group">
+            <label>Time Slot</label>
+            <select id="book-slot" onchange="calculatePreview()"></select>
+          </div>
+          <div class="form-group">
+            <label>Duration (Hours)</label>
+            <input type="number" id="book-duration" min="1" max="5" value="1" onchange="calculatePreview()" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Rent Racket / Buy Shuttlecocks &amp; Grips</h3>
+          <div id="equipment-inputs"></div>
+          <div class="total-box">
+            <span>Estimated Total:</span>
+            <strong>RM <span id="preview-total">15.00</span></strong>
+          </div>
+        </div>
+      </div>
+
+      <p class="policy-note">
+        <strong>Terms &amp; Policy:</strong> Cancellations require at least 1-day advance notice; otherwise 50% deposit is forfeited.
+      </p>
+
+      <div class="center-action">
+        <button class="btn btn-primary" onclick="proceedToPayment()">Proceed to Payment</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PAYMENT -->
+    <section id="page-payment" class="page">
+      <h2 class="page-title">Payment &amp; Receipt Upload</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Booking &amp; Rental Summary</h3>
+          <div id="payment-summary" class="summary-box"></div>
+          <div class="qr-box">
+            <i class="fa-solid fa-qrcode fa-4x" style="margin-bottom: 10px;"></i>
+            <p><strong>DuitNow QR Transfer</strong><br />Dewan Badminton Aura Alam</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Payment Verification</h3>
+          <div class="form-group">
+            <label>Customer Name</label>
+            <input type="text" id="pay-name" />
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="pay-method" onchange="toggleReceiptUpload()">
+              <option value="On-site Cash">On-site Cash</option>
+              <option value="QR Code Transfer">QR Code Transfer</option>
+            </select>
+          </div>
+          <div id="receipt-upload-wrap" class="form-group hidden">
+            <label>Upload Payment Receipt Image (JPG/PNG/PDF)</label>
+            <input type="file" id="pay-receipt" accept=".jpg,.jpeg,.png,.pdf" />
+          </div>
+          <button class="btn btn-primary w-100" onclick="submitBooking()">Confirm &amp; Submit Booking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: MY BOOKINGS -->
+    <section id="page-my-bookings" class="page">
+      <h2 class="page-title">My Bookings</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Court &amp; Type</th>
+              <th>Date &amp; Time Slot</th>
+              <th>Equipment</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="my-bookings-tbody"></tbody>
+        </table>
+      </div>
+      <p class="note-text">*Note: Cancellation within 24 hours incurs a 50% deposit deduction.</p>
+    </section>
+
+    <!-- PAGE 7: ADMIN DASHBOARD & MONTHLY REPORTS -->
+    <section id="page-admin-dashboard" class="page">
+      <div class="toolbar">
+        <h2 class="page-title">Admin Dashboard &amp; Monthly Reports</h2>
+        <div class="no-print" style="display:flex; gap:8px; align-items:center;">
+          <select id="report-month" onchange="renderAdminDashboard()" style="width:auto;">
+            <option value="All">All Months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="12">December</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="fa-solid fa-file-pdf"></i> Download Report (PDF)
+          </button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span>Total Bookings</span>
+          <strong id="kpi-total">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Pending Approval</span>
+          <strong id="kpi-pending">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Confirmed Sales</span>
+          <strong id="kpi-sales">RM 0.00</strong>
+        </div>
+      </div>
+
+      <div class="panel mb-12">
+        <h3>Income &amp; Sales Report</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Report Period</th>
+                <th>Confirmed Bookings</th>
+                <th>Court Income</th>
+                <th>Equipment Sales</th>
+                <th>Court Usage Rate</th>
+                <th>Total Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Sales Performance Chart</h3>
+        <canvas id="salesChart" height="90"></canvas>
+      </div>
+    </section>
+
+    <!-- PAGE 8: MASTER DATA MANAGEMENT -->
+    <section id="page-manage-data" class="page">
+      <h2 class="page-title">Master Data Management (Courts &amp; Equipment)</h2>
+      <div class="two-col">
+        <div class="panel">
+          <div class="toolbar">
+            <h3>Manage Courts (4 Standard Courts)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Court</th><th>Rate</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="courts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <h3>CRUD Equipment &amp; Stock</h3>
+            <button class="btn btn-primary btn-sm" onclick="addEquipment()">+ Add Item</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Item</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+              </thead>
+              <tbody id="equipment-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 9: MANAGE BOOKINGS & DAILY SCHEDULE -->
+    <section id="page-manage-bookings" class="page">
+      <h2 class="page-title">Manage Bookings &amp; Daily Schedule</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Court &amp; Time Slot</th>
+              <th>Total</th>
+              <th>Receipt Proof</th>
+              <th>Status</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody id="admin-bookings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PAGE 10: VIEW & UPDATE PROFILE -->
+    <section id="page-profile" class="page">
+      <h2 class="page-title">View &amp; Update Profile</h2>
+      <div class="panel" style="max-width:520px; margin:0 auto;">
+        <h3>Account Profile Information</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="prof-name" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="prof-email" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="prof-phone" />
+        </div>
+        <div class="form-group">
+          <label>New Password (Optional)</label>
+          <input type="password" id="prof-password" placeholder="Leave blank to keep current password" />
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="prof-confirm" placeholder="Confirm new password" />
+        </div>
+        <button class="btn btn-primary w-100" onclick="saveProfile()">Save Changes</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span>Dewan Badminton Aura Alam</span>
+      <span class="footer-divider">|</span>
+      <span>Kg. Alur Parit, Kuala Terengganu</span>
+      <span class="footer-divider">|</span>
+      <span>Operating Hours: 9:00 AM–7:00 PM &amp; 8:00 PM–12:00 AM</span>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
