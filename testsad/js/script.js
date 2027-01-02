@@ -641,10 +641,12 @@ function editBooking(i) {
 
   b.date = newDate.trim();
   b.slot = newSlot.trim();
+  b.slots = getBookedSlots(b.slot, b.duration || 1);
   saveState();
   renderAdminBookings();
   renderAvailability();
 }
+
 
 function decideBooking(i, status) {
   const b = state.bookings[i];
