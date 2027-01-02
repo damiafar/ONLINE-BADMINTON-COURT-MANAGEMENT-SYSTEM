@@ -44,14 +44,14 @@ let state = {
       date: getToday(), slot: "08:00 PM - 09:00 PM", duration: 1,
       equipmentText: "2x Yonex Racket (Rent)", eqQty: { E1: 2 },
       courtFee: 15, eqFee: 10, total: 25,
-      method: "QR Code Transfer", receipt: "receipt1.pdf", status: "Confirmed"
+      method: "QR Code Transfer", receipt: "receipt1.pdf", receiptUrl: "", status: "Confirmed", rejectReason: ""
     },
     {
       id: "#AA1002", customer: "Danial Hakim", court: "Court 2", type: "Normal",
       date: getToday(), slot: "09:00 PM - 10:00 PM", duration: 1,
       equipmentText: "None", eqQty: {},
       courtFee: 15, eqFee: 0, total: 15,
-      method: "QR Code Transfer", receipt: "receipt2.pdf", status: "Pending"
+      method: "QR Code Transfer", receipt: "receipt2.pdf", receiptUrl: "", status: "Pending", rejectReason: ""
     }
   ]
 };
@@ -82,6 +82,7 @@ function init() {
   renderNav();
   renderAvailability();
   renderEquipmentInputs();
+  toggleBookingType();
   calculatePreview();
 }
 
@@ -117,6 +118,10 @@ function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById(`page-${id}`).classList.add("active");
   if (id === "availability") renderAvailability();
+  if (id === "booking") {
+    renderEquipmentInputs();
+    toggleBookingType();
+  }
   if (id === "my-bookings") renderMyBookings();
   if (id === "admin-dashboard") renderAdminDashboard();
   if (id === "manage-data") renderManageData();
@@ -194,7 +199,7 @@ function renderAvailability() {
         row += `<td><span class="tag tag-maintenance">Maintenance</span></td>`;
       } else {
         const booked = state.bookings.some(b =>
-          b.date === date && b.slot === slot && b.status !== "Cancelled" &&
+          b.date === date && b.slot === slot && b.status !== "Cancelled" && b.status !== "Rejected" &&
           (b.court === c.name || b.court === "Full Hall")
         );
         row += booked
@@ -221,19 +226,28 @@ function toggleBookingType() {
   const type = document.querySelector("input[name='booking-type']:checked").value;
   const courtSel = document.getElementById("book-court");
   if (type === "Event") {
+    courtSel.innerHTML = `<option value="Full Hall">Full Hall (Courts 1–4)</option>`;
     courtSel.value = "Full Hall";
     courtSel.disabled = true;
   } else {
+    courtSel.innerHTML = state.courts
+      .map(c => `<option value="${c.name}">${c.name}${c.status === "Maintenance" ? " (Maintenance)" : ""}</option>`)
+      .join("");
     courtSel.disabled = false;
-    if (courtSel.value === "Full Hall") courtSel.value = "Court 1";
   }
   calculatePreview();
 }
 
 function calculatePreview() {
   const type = document.querySelector("input[name='booking-type']:checked").value;
+  const courtName = document.getElementById("book-court").value;
   const duration = parseInt(document.getElementById("book-duration").value) || 1;
-  const courtFee = type === "Event" ? 13 * 4 * duration : 15 * duration;
+  const courtObj = state.courts.find(c => c.name === courtName);
+
+  const courtFee = type === "Event"
+    ? 13 * 4 * duration
+    : (courtObj ? courtObj.rate : 15) * duration;
+
   let eqFee = 0;
   state.equipment.forEach(e => {
     const q = parseInt(document.getElementById(`qty-${e.id}`)?.value) || 0;
@@ -263,14 +277,17 @@ function proceedToPayment() {
   }
 
   const alreadyBooked = state.bookings.some(b =>
-    b.date === date && b.slot === slot && b.status !== "Cancelled" &&
+    b.date === date && b.slot === slot && b.status !== "Cancelled" && b.status !== "Rejected" &&
     (b.court === court || b.court === "Full Hall" || court === "Full Hall")
   );
   if (alreadyBooked) {
     return alert(`Sorry, ${court} is already booked on ${date} at ${slot}.`);
   }
 
-  const courtFee = type === "Event" ? 13 * 4 * duration : 15 * duration;
+  const courtFee = type === "Event"
+    ? 13 * 4 * duration
+    : (courtObj ? courtObj.rate : 15) * duration;
+
   let eqList = [];
   let eqQty = {};
   let eqFee = 0;
@@ -314,9 +331,12 @@ function submitBooking() {
   const method = document.getElementById("pay-method").value;
   const fileInput = document.getElementById("pay-receipt");
   let receiptName = "On-site Cash";
+  let receiptUrl = "";
+
   if (method === "QR Code Transfer") {
     if (!fileInput.files.length) return alert("Please upload your QR payment receipt.");
     receiptName = fileInput.files[0].name;
+    receiptUrl = URL.createObjectURL(fileInput.files[0]);
   }
 
   state.equipment.forEach(e => {
@@ -328,7 +348,9 @@ function submitBooking() {
     ...state.pendingBooking,
     method,
     receipt: receiptName,
-    status: method === "On-site Cash" ? "Pending Cash" : "Pending"
+    receiptUrl: receiptUrl,
+    status: method === "On-site Cash" ? "Pending Cash" : "Pending",
+    rejectReason: ""
   });
   state.pendingBooking = null;
   saveState();
@@ -350,7 +372,10 @@ function renderMyBookings() {
         RM ${b.total.toFixed(2)}
         ${b.status === "Cancelled" && b.refund !== undefined ? `<br/><small class="refund-note">Refund: RM ${b.refund.toFixed(2)}</small>` : ""}
       </td>
-      <td><span class="tag tag-${b.status.toLowerCase().includes("pending") ? "pending" : b.status.toLowerCase()}">${b.status}</span></td>
+      <td>
+        <span class="tag tag-${b.status.toLowerCase().includes("pending") ? "pending" : b.status.toLowerCase()}">${b.status}</span>
+        ${b.status === "Rejected" && b.rejectReason ? `<br/><small class="refund-note">Reason: ${b.rejectReason}</small>` : ""}
+      </td>
       <td>${b.status !== "Cancelled" && b.status !== "Rejected" ? `<button class="btn btn-outline btn-sm" onclick="cancelBooking('${b.id}')">Cancel</button>` : "-"}</td>
     </tr>
   `).join("") || `<tr><td colspan="7" class="empty-cell">No bookings found.</td></tr>`;
@@ -442,6 +467,7 @@ function renderManageData() {
       <td>RM ${c.rate}</td>
       <td><span class="tag tag-${c.status.toLowerCase()}">${c.status}</span></td>
       <td>
+        <button class="btn btn-outline btn-sm" onclick="editCourtRate(${i})">Edit</button>
         <button class="btn btn-outline btn-sm" onclick="toggleCourtStatus(${i})">${c.status === "Active" ? "Maintenance" : "Activate"}</button>
       </td>
     </tr>
@@ -461,22 +487,20 @@ function renderManageData() {
   `).join("");
 }
 
-function addCourt() {
-  const name = prompt("Enter court name (e.g., Court 5):");
-  const rate = parseFloat(prompt("Enter standard hourly rate (RM):", "15"));
-  if (!name || isNaN(rate)) return;
-  state.courts.push({ id: "C" + Date.now(), name, rate, eventRate: 13, status: "Active" });
-  saveState(); renderManageData();
+function editCourtRate(i) {
+  const newRate = parseFloat(prompt(`Enter new hourly rate for ${state.courts[i].name} (RM):`, state.courts[i].rate));
+  if (isNaN(newRate) || newRate <= 0) return;
+  state.courts[i].rate = newRate;
+  saveState();
+  renderManageData();
+  calculatePreview();
 }
 
 function toggleCourtStatus(i) {
   state.courts[i].status = state.courts[i].status === "Active" ? "Maintenance" : "Active";
-  saveState(); renderManageData();
-}
-
-function deleteCourt(i) {
-  if (!confirm("Delete this court?")) return;
-  state.courts.splice(i, 1); saveState(); renderManageData();
+  saveState();
+  renderManageData();
+  renderAvailability();
 }
 
 function addEquipment() {
@@ -499,25 +523,45 @@ function deleteEquipment(i) {
 }
 
 function renderAdminBookings() {
-  document.getElementById("admin-bookings-tbody").innerHTML = state.bookings.map((b, i) => `
-    <tr>
-      <td>${b.id}</td>
-      <td>${b.customer}</td>
-      <td>${b.court}<br/><small>${b.date} | ${b.slot}</small></td>
-      <td>RM ${b.total.toFixed(2)}</td>
-      <td>${b.receipt}</td>
-      <td><span class="tag tag-${b.status.toLowerCase().includes("pending") ? "pending" : b.status.toLowerCase()}">${b.status}</span></td>
-      <td>
-        <button class="btn btn-primary btn-sm" onclick="decideBooking(${i}, 'Confirmed')">Approve</button>
-        <button class="btn btn-danger btn-sm btn-reject-text" onclick="decideBooking(${i}, 'Rejected')">Reject</button>
-      </td>
-    </tr>
-  `).join("");
+  document.getElementById("admin-bookings-tbody").innerHTML = state.bookings.map((b, i) => {
+    const isPending = b.status.toLowerCase().includes("pending");
+    const receiptLink = b.receipt && b.receipt !== "On-site Cash"
+      ? `<a href="${b.receiptUrl || b.receipt}" target="_blank" style="color:var(--primary); text-decoration:underline;">${b.receipt}</a>`
+      : b.receipt;
+
+    return `
+      <tr>
+        <td>${b.id}</td>
+        <td>${b.customer}</td>
+        <td>${b.court}<br/><small>${b.date} | ${b.slot}</small></td>
+        <td>RM ${b.total.toFixed(2)}</td>
+        <td>${receiptLink}</td>
+        <td>
+          <span class="tag tag-${isPending ? "pending" : b.status.toLowerCase()}">${b.status}</span>
+          ${b.status === "Rejected" && b.rejectReason ? `<br/><small class="refund-note">Reason: ${b.rejectReason}</small>` : ""}
+        </td>
+        <td>
+          ${isPending ? `
+            <button class="btn btn-primary btn-sm" onclick="decideBooking(${i}, 'Confirmed')">Approve</button>
+            <button class="btn btn-danger btn-sm btn-reject-text" onclick="decideBooking(${i}, 'Rejected')">Reject</button>
+          ` : `<small style="color:var(--muted);">Done</small>`}
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function decideBooking(i, status) {
+  if (status === "Rejected") {
+    const reason = prompt("Please enter the reason for rejection:");
+    if (reason === null || reason.trim() === "") {
+      return alert("Rejection cancelled: Reason is required.");
+    }
+    state.bookings[i].rejectReason = reason.trim();
+  }
   state.bookings[i].status = status;
-  saveState(); renderAdminBookings();
+  saveState();
+  renderAdminBookings();
 }
 
 function loadProfileForm() {
