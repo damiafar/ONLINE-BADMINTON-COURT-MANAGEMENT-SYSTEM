@@ -318,12 +318,23 @@ function proceedToPayment() {
     <p><strong>Total Payable:</strong> RM ${state.pendingBooking.total.toFixed(2)}</p>
   `;
   document.getElementById("pay-name").value = state.currentUser.name;
+  toggleReceiptUpload();
   showPage("payment");
 }
 
 function toggleReceiptUpload() {
   const m = document.getElementById("pay-method").value;
-  document.getElementById("receipt-upload-wrap").classList.toggle("hidden", m !== "QR Code Transfer");
+  const isQR = m === "QR Code Transfer";
+  document.getElementById("receipt-upload-wrap").classList.toggle("hidden", !isQR);
+
+  const qrBox = document.getElementById("qr-display-box");
+  if (qrBox) {
+    qrBox.innerHTML = isQR
+      ? `<i class="fa-solid fa-qrcode fa-4x" style="margin-bottom: 10px;"></i>
+         <p><strong>DuitNow QR Transfer</strong><br />Dewan Badminton Aura Alam</p>`
+      : `<i class="fa-solid fa-money-bill-wave fa-4x" style="margin-bottom: 10px; color: var(--primary);"></i>
+         <p><strong>Cash (Pay at Counter)</strong><br />No receipt upload required. Please pay at the counter upon arrival.</p>`;
+  }
 }
 
 function submitBooking() {
