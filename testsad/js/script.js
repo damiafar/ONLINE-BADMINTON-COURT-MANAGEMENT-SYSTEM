@@ -16,6 +16,21 @@ const TIME_SLOTS = [
   "11:00 PM - 12:00 AM"
 ];
 
+function getBookedSlots(startSlot, duration) {
+  const validSlots = TIME_SLOTS.filter(s => s !== "BREAK");
+  const startIdx = validSlots.indexOf(startSlot);
+  if (startIdx === -1) return [startSlot];
+  return validSlots.slice(startIdx, startIdx + duration);
+}
+
+function getSlotDisplay(startSlot, duration) {
+  const slots = getBookedSlots(startSlot, duration);
+  if (!slots.length) return startSlot;
+  const startTime = slots[0].split(" - ")[0];
+  const endTime = slots[slots.length - 1].split(" - ")[1];
+  return `${startTime} - ${endTime}`;
+}
+
 function getToday() {
   return new Date().toISOString().split("T")[0];
 }
@@ -40,15 +55,15 @@ let state = {
   ],
   bookings: [
     {
-      id: "#AA1001", customer: "Danial Hakim", court: "Court 1", type: "Normal",
-      date: getToday(), slot: "08:00 PM - 09:00 PM", duration: 1,
+      id: "#AA1001", customerId: "U1", customer: "Danial Hakim", court: "Court 1", type: "Normal",
+      date: getToday(), slot: "08:00 PM - 09:00 PM", slots: ["08:00 PM - 09:00 PM"], duration: 1,
       equipmentText: "2x Yonex Racket (Rent)", eqQty: { E1: 2 },
       courtFee: 15, eqFee: 10, total: 25,
       method: "QR Code Transfer", receipt: "receipt1.pdf", receiptUrl: "", status: "Confirmed", rejectReason: "", penaltyFee: 0
     },
     {
-      id: "#AA1002", customer: "Danial Hakim", court: "Court 2", type: "Normal",
-      date: getToday(), slot: "09:00 PM - 10:00 PM", duration: 1,
+      id: "#AA1002", customerId: "U1", customer: "Danial Hakim", court: "Court 2", type: "Normal",
+      date: getToday(), slot: "09:00 PM - 10:00 PM", slots: ["09:00 PM - 10:00 PM"], duration: 1,
       equipmentText: "None", eqQty: {},
       courtFee: 15, eqFee: 0, total: 15,
       method: "QR Code Transfer", receipt: "receipt2.pdf", receiptUrl: "", status: "Pending", rejectReason: "", penaltyFee: 0
@@ -65,6 +80,10 @@ function saveState() {
 function loadState() {
   const saved = localStorage.getItem("auraAlamSAD");
   if (saved) state = JSON.parse(saved);
+}
+
+function getEventRate() {
+  return state.courts[0]?.eventRate || 13;
 }
 
 function init() {
@@ -198,10 +217,12 @@ function renderAvailability() {
       if (c.status === "Maintenance") {
         row += `<td><span class="tag tag-maintenance">Maintenance</span></td>`;
       } else {
-        const booked = state.bookings.some(b =>
-          b.date === date && b.slot === slot && b.status !== "Cancelled" && b.status !== "Rejected" &&
-          (b.court === c.name || b.court === "Full Hall")
-        );
+        const booked = state.bookings.some(b => {
+          if (b.date !== date || b.status === "Cancelled" || b.status === "Rejected") return false;
+          if (!(b.court === c.name || b.court === "Full Hall")) return false;
+          const bSlots = b.slots || getBookedSlots(b.slot, b.duration || 1);
+          return bSlots.includes(slot);
+        });
         row += booked
           ? `<td><span class="tag tag-booked">Booked</span></td>`
           : `<td><span class="tag tag-available">Available</span></td>`;
@@ -245,7 +266,7 @@ function calculatePreview() {
   const courtObj = state.courts.find(c => c.name === courtName);
 
   const courtFee = type === "Event"
-    ? 13 * 4 * duration
+    ? getEventRate() * state.courts.length * duration
     : (courtObj ? courtObj.rate : 15) * duration;
 
   let eqFee = 0;
@@ -264,7 +285,7 @@ function proceedToPayment() {
   const type = document.querySelector("input[name='booking-type']:checked").value;
   const court = document.getElementById("book-court").value;
   const date = document.getElementById("book-date").value;
-  const slot = document.getElementById("book-slot").value;
+  const startSlot = document.getElementById("book-slot").value;
   const duration = parseInt(document.getElementById("book-duration").value) || 1;
 
   if (date < getToday()) {
@@ -276,16 +297,30 @@ function proceedToPayment() {
     return alert(`Sorry, ${court} is currently under Maintenance.`);
   }
 
-  const alreadyBooked = state.bookings.some(b =>
-    b.date === date && b.slot === slot && b.status !== "Cancelled" && b.status !== "Rejected" &&
-    (b.court === court || b.court === "Full Hall" || court === "Full Hall")
-  );
+  // Semak julat slot berturutan & waktu rehat 7-8 PM
+  const startIdx = TIME_SLOTS.indexOf(startSlot);
+  const rawSlice = TIME_SLOTS.slice(startIdx, startIdx + duration);
+  if (rawSlice.length < duration || rawSlice.includes("BREAK")) {
+    return alert("Selected duration extends past operating hours or overlaps the 7:00 PM - 8:00 PM break.");
+  }
+
+  const slotList = getBookedSlots(startSlot, duration);
+  const displaySlot = getSlotDisplay(startSlot, duration);
+
+  // Semak kalau mana-mana slot dalam tempoh tu dah ditempah
+  const alreadyBooked = state.bookings.some(b => {
+    if (b.date !== date || b.status === "Cancelled" || b.status === "Rejected") return false;
+    if (!(b.court === court || b.court === "Full Hall" || court === "Full Hall")) return false;
+    const bSlots = b.slots || getBookedSlots(b.slot, b.duration || 1);
+    return slotList.some(s => bSlots.includes(s));
+  });
+
   if (alreadyBooked) {
-    return alert(`Sorry, ${court} is already booked on ${date} at ${slot}.`);
+    return alert(`Sorry, ${court} is already booked during ${displaySlot} on ${date}.`);
   }
 
   const courtFee = type === "Event"
-    ? 13 * 4 * duration
+    ? getEventRate() * state.courts.length * duration
     : (courtObj ? courtObj.rate : 15) * duration;
 
   let eqList = [];
@@ -304,15 +339,19 @@ function proceedToPayment() {
 
   state.pendingBooking = {
     id: "#AA" + (1001 + state.bookings.length),
+    customerId: state.currentUser.id,
     customer: state.currentUser.name,
-    court, type, date, slot, duration,
+    court, type, date,
+    slot: displaySlot,
+    slots: slotList,
+    duration,
     equipmentText: eqList.length ? eqList.join(", ") : "None",
     eqQty, courtFee, eqFee, total: courtFee + eqFee
   };
 
   document.getElementById("payment-summary").innerHTML = `
     <p><strong>${court} (${type}, ${duration} hr):</strong> RM ${courtFee.toFixed(2)}</p>
-    <p><strong>Date &amp; Time:</strong> ${date} | ${slot}</p>
+    <p><strong>Date &amp; Time:</strong> ${date} | ${displaySlot}</p>
     <p><strong>Equipment (${state.pendingBooking.equipmentText}):</strong> RM ${eqFee.toFixed(2)}</p>
     <hr class="summary-divider" />
     <p><strong>Total Payable:</strong> RM ${state.pendingBooking.total.toFixed(2)}</p>
@@ -350,11 +389,6 @@ function submitBooking() {
     receiptUrl = URL.createObjectURL(fileInput.files[0]);
   }
 
-  state.equipment.forEach(e => {
-    const q = state.pendingBooking.eqQty[e.id] || 0;
-    if (q > 0) e.stock = Math.max(0, e.stock - q);
-  });
-
   state.bookings.unshift({
     ...state.pendingBooking,
     method,
@@ -366,14 +400,13 @@ function submitBooking() {
   });
   state.pendingBooking = null;
   saveState();
-  renderEquipmentInputs();
   alert("Booking submitted! Status is Pending verification.");
   showPage("my-bookings");
 }
 
 function renderMyBookings() {
   const tbody = document.getElementById("my-bookings-tbody");
-  const list = state.bookings.filter(b => b.customer === state.currentUser?.name);
+  const list = state.bookings.filter(b => b.customerId === state.currentUser?.id);
   tbody.innerHTML = list.map(b => `
     <tr>
       <td>${b.id}</td>
@@ -422,7 +455,7 @@ function cancelBooking(id) {
     if (!confirm(`Cancel booking ${id} (1+ day advance notice — no penalty)?`)) return;
   }
 
-  if (b.eqQty) {
+  if (b.status === "Confirmed" && b.eqQty) {
     state.equipment.forEach(e => {
       if (b.eqQty[e.id]) e.stock += b.eqQty[e.id];
     });
@@ -482,11 +515,12 @@ function renderManageData() {
   document.getElementById("courts-tbody").innerHTML = state.courts.map((c, i) => `
     <tr>
       <td>${c.name}</td>
-      <td>RM ${c.rate}</td>
+      <td>RM ${c.rate}<br/><small>Event: RM ${c.eventRate || 13}</small></td>
       <td><span class="tag tag-${c.status.toLowerCase()}">${c.status}</span></td>
       <td>
         <button class="btn btn-outline btn-sm" onclick="editCourtRate(${i})">Edit</button>
         <button class="btn btn-outline btn-sm" onclick="toggleCourtStatus(${i})">${c.status === "Active" ? "Maintenance" : "Activate"}</button>
+        <button class="btn btn-danger btn-sm btn-reject-text" onclick="deleteCourt(${i})">Delete</button>
       </td>
     </tr>
   `).join("");
@@ -505,13 +539,41 @@ function renderManageData() {
   `).join("");
 }
 
+function addCourt() {
+  const name = prompt("Enter new court name (e.g., Court 5):");
+  if (!name || name.trim() === "") return;
+  const rate = parseFloat(prompt("Enter normal hourly rate (RM):", "15"));
+  const eventRate = parseFloat(prompt("Enter event hourly rate per court (RM):", "13"));
+  if (isNaN(rate) || rate <= 0 || isNaN(eventRate) || eventRate <= 0) return;
+
+  state.courts.push({ id: "C" + Date.now(), name: name.trim(), rate, eventRate, status: "Active" });
+  saveState();
+  renderManageData();
+  renderAvailability();
+  toggleBookingType();
+}
+
 function editCourtRate(i) {
-  const newRate = parseFloat(prompt(`Enter new hourly rate for ${state.courts[i].name} (RM):`, state.courts[i].rate));
+  const c = state.courts[i];
+  const newRate = parseFloat(prompt(`Enter new hourly rate for ${c.name} (RM):`, c.rate));
   if (isNaN(newRate) || newRate <= 0) return;
-  state.courts[i].rate = newRate;
+  const newEventRate = parseFloat(prompt(`Enter new event hourly rate for ${c.name} (RM):`, c.eventRate || 13));
+  if (isNaN(newEventRate) || newEventRate <= 0) return;
+
+  c.rate = newRate;
+  c.eventRate = newEventRate;
   saveState();
   renderManageData();
   calculatePreview();
+}
+
+function deleteCourt(i) {
+  if (!confirm(`Delete ${state.courts[i].name}?`)) return;
+  state.courts.splice(i, 1);
+  saveState();
+  renderManageData();
+  renderAvailability();
+  toggleBookingType();
 }
 
 function toggleCourtStatus(i) {
@@ -559,6 +621,7 @@ function renderAdminBookings() {
           ${b.status === "Rejected" && b.rejectReason ? `<br/><small class="refund-note">Reason: ${b.rejectReason}</small>` : ""}
         </td>
         <td>
+          <button class="btn btn-outline btn-sm" onclick="editBooking(${i})">Edit</button>
           ${isPending ? `
             <button class="btn btn-primary btn-sm" onclick="decideBooking(${i}, 'Confirmed')">Approve</button>
             <button class="btn btn-danger btn-sm btn-reject-text" onclick="decideBooking(${i}, 'Rejected')">Reject</button>
@@ -569,15 +632,39 @@ function renderAdminBookings() {
   }).join("");
 }
 
+function editBooking(i) {
+  const b = state.bookings[i];
+  const newDate = prompt(`Enter new date for ${b.id} (YYYY-MM-DD):`, b.date);
+  if (!newDate || newDate.trim() === "") return;
+  const newSlot = prompt(`Enter new time slot for ${b.id}:`, b.slot);
+  if (!newSlot || newSlot.trim() === "") return;
+
+  b.date = newDate.trim();
+  b.slot = newSlot.trim();
+  saveState();
+  renderAdminBookings();
+  renderAvailability();
+}
+
 function decideBooking(i, status) {
+  const b = state.bookings[i];
   if (status === "Rejected") {
     const reason = prompt("Please enter the reason for rejection:");
     if (reason === null || reason.trim() === "") {
       return alert("Rejection cancelled: Reason is required.");
     }
-    state.bookings[i].rejectReason = reason.trim();
+    b.rejectReason = reason.trim();
   }
-  state.bookings[i].status = status;
+
+  if (status === "Confirmed" && b.eqQty) {
+    state.equipment.forEach(e => {
+      const q = b.eqQty[e.id] || 0;
+      if (q > 0) e.stock = Math.max(0, e.stock - q);
+    });
+    renderEquipmentInputs();
+  }
+
+  b.status = status;
   saveState();
   renderAdminBookings();
 }
